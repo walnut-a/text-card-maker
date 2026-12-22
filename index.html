@@ -149,11 +149,16 @@
         header span { display: none; }
         .workspace { grid-template-columns: minmax(0,1fr); gap: 14px; }
         .panel { border-radius: 15px; }
-        .preview-panel { grid-row: 1; position: static; }
+        /* 工具栏收放会改变部分浏览器的视口高度，预览只跟随宽度。 */
+        .preview-panel {
+          grid-row: 1;
+          position: static;
+          --preview-height: clamp(220px, 72vw, 320px);
+        }
         .controls { padding: 18px; gap: 16px; }
         .preview-head { padding: 12px 16px; }
-        .canvas-shell { padding: 18px; height: calc(36svh + 36px); }
-        #cardCanvas { max-height: 36svh; }
+        .canvas-shell { padding: 18px; height: calc(var(--preview-height) + 36px); }
+        #cardCanvas { max-height: var(--preview-height); }
         .actions { gap: 6px; padding: 12px 6px; }
         .actions button { font-size: 13px; padding: 11px 9px; gap: 4px; }
         textarea, input, select { font-size: 16px; }
