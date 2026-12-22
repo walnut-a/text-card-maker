@@ -4,531 +4,215 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>文字分享卡片工坊</title>
-    <link
-      rel="icon"
-      href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="%2308111d"/><path d="M18 18h28v6H18zm0 11h20v6H18zm0 11h28v6H18z" fill="%23ffd36d"/></svg>'
-    />
+    <link rel="icon" type="image/svg+xml" sizes="any"
+      href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20width=%2232%22%20height=%2232%22%3E%3Cstyle%3E.card%7Bfill:%23191919;stroke:white;color:white%7D%40media%28prefers-color-scheme:dark%29%7B.card%7Bfill:white;stroke:%23191919;color:%23191919%7D%7D%3C/style%3E%3Crect%20x=%222%22%20y=%225%22%20width=%2221%22%20height=%2225%22%20rx=%224%22%20fill=%22%23aaa%22%20transform=%22rotate%28-10%2012%2017%29%22/%3E%3Cg%20class=%22card%22%20transform=%22rotate%288%2019%2015%29%22%3E%3Crect%20x=%228%22%20y=%222%22%20width=%2222%22%20height=%2226%22%20rx=%224%22/%3E%3Cpath%20d=%22M13%209h12m-12%205h12m-12%205h7%22%20stroke=%22currentColor%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
     <script id="qriousScript" defer src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
     <style>
       :root {
-        --bg: #eee6db;
-        --bg-deep: #e4d7c7;
-        --panel: rgba(255, 250, 243, 0.84);
-        --panel-strong: rgba(255, 252, 247, 0.94);
-        --panel-border: rgba(76, 58, 41, 0.12);
-        --line-strong: rgba(76, 58, 41, 0.18);
-        --text: #1f1a16;
-        --muted: #6f645a;
-        --soft: #9b8f84;
-        --accent: #2d241d;
-        --accent-soft: #8a5f37;
-        --accent-wash: rgba(138, 95, 55, 0.14);
-        --shadow: 0 20px 60px rgba(57, 40, 22, 0.09);
-        --shadow-soft: 0 10px 30px rgba(57, 40, 22, 0.06);
-        --font-sans: "Noto Sans SC", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-        --font-serif: "Noto Serif SC", "Songti SC", STSong, serif;
+        color-scheme: light dark;
+        --bg: #f7f7f7;
+        --panel: #fff;
+        --text: #191919;
+        --muted: #666666;
+        --line: #e3e3e3;
+        --accent: #181818;
+        --wash: #eeeeee;
+        --stage: #ebebeb;
+        --focus-ring: #cccccc;
       }
-
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #18130f;
-          --bg-deep: #201914;
-          --panel: rgba(34, 27, 23, 0.82);
-          --panel-strong: rgba(40, 31, 26, 0.92);
-          --panel-border: rgba(255, 243, 231, 0.1);
-          --line-strong: rgba(255, 243, 231, 0.16);
-          --text: #f3ece2;
-          --muted: #c3b5a7;
-          --soft: #998c7d;
-          --accent: #f4e8da;
-          --accent-soft: #d2a879;
-          --accent-wash: rgba(210, 168, 121, 0.12);
-          --shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
-          --shadow-soft: 0 16px 40px rgba(0, 0, 0, 0.22);
+          --bg: #141414;
+          --panel: #202020;
+          --text: #f5f5f5;
+          --muted: #bbbbbb;
+          --line: #393939;
+          --accent: #f5f5f5;
+          --wash: #383838;
+          --stage: #171717;
+          --focus-ring: #555555;
         }
       }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      html,
+      * { box-sizing: border-box; }
+      [hidden], .status:empty { display: none !important; }
       body {
         margin: 0;
-        min-height: 100%;
-      }
-
-      html {
-        color-scheme: light dark;
-      }
-
-      body {
-        position: relative;
-        background:
-          radial-gradient(circle at top left, rgba(176, 127, 84, 0.18), transparent 24%),
-          radial-gradient(circle at 92% 8%, rgba(98, 126, 156, 0.13), transparent 22%),
-          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
         color: var(--text);
-        font-family: var(--font-sans);
+        background: var(--bg);
+        font: 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
         -webkit-font-smoothing: antialiased;
       }
-
-      body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        background-image:
-          linear-gradient(rgba(92, 68, 44, 0.03) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(92, 68, 44, 0.03) 1px, transparent 1px);
-        background-size: 34px 34px;
-        mask-image: radial-gradient(circle at center, black 24%, transparent 82%);
-      }
-
-      body::after {
-        content: "";
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        background:
-          radial-gradient(circle at center, transparent 54%, rgba(80, 54, 30, 0.08) 100%);
-        mix-blend-mode: multiply;
-      }
-
-      .app {
-        width: min(1360px, calc(100vw - 40px));
-        margin: 0 auto;
-        padding: 36px 0 72px;
-      }
-
-      .hero {
-        display: grid;
-        gap: 22px;
-        margin-bottom: 30px;
-      }
-
-      .hero-grid {
-        display: block;
-      }
-
-      .hero-kicker {
-        margin: 0 0 10px;
-        color: var(--text);
-        font-size: clamp(32px, 5.4vw, 68px);
-        font-weight: 500;
-        letter-spacing: -0.04em;
-        line-height: 1;
-      }
-
-      h1 {
-        margin: 0;
-        font-family: var(--font-sans);
-        font-size: 16px;
-        font-weight: 400;
-        line-height: 1.75;
-        letter-spacing: 0;
-        color: var(--muted);
-        max-width: 38ch;
-      }
-
-      .workspace {
-        display: grid;
-        grid-template-columns: minmax(330px, 420px) minmax(0, 1fr);
-        gap: clamp(20px, 2.8vw, 34px);
-        align-items: start;
-      }
-
-      .panel {
-        background: var(--panel);
-        border: 1px solid var(--panel-border);
-        border-radius: 16px;
-        box-shadow: var(--shadow);
-        backdrop-filter: blur(16px);
-      }
-
-      .controls {
-        position: relative;
-        padding: clamp(22px, 3vw, 34px);
-        display: grid;
-        gap: 22px;
-        overflow: hidden;
-      }
-
-      .controls::before {
-        content: "";
-        position: absolute;
-        inset: 0 auto auto 0;
-        width: 100%;
-        height: 120px;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), transparent);
-        pointer-events: none;
-      }
-
-      .panel-heading,
-      .preview-copy-wrap {
-        display: grid;
-        gap: 8px;
-      }
-
-      .section-title {
-        margin: 0;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: var(--soft);
-      }
-
-      .panel-copy,
-      .preview-copy {
-        margin: 0;
-        color: var(--muted);
-        font-size: 14px;
-        line-height: 1.75;
-      }
-
-      .field {
-        display: grid;
+      h1, h2, p { margin: 0; }
+      .app { width: min(1152px, 94%); margin: auto; padding-bottom: 32px; }
+      header, .row, .preview-head, .actions, #pager, .choices {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 10px;
       }
-
-      .field label {
-        font-size: 13px;
-        color: var(--muted);
-      }
-
-      textarea,
-      input,
-      select {
-        width: 100%;
-        border: 1px solid var(--panel-border);
-        border-radius: 18px;
-        background: rgba(255, 255, 255, 0.54);
-        color: var(--text);
-        padding: 14px 16px;
-        font-family: inherit;
-        font-size: 14px;
-        line-height: 1.6;
-        outline: none;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
-        transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, background 180ms ease;
-      }
-
-      textarea {
-        min-height: 230px;
-        resize: vertical;
-      }
-
-      textarea::placeholder,
-      input::placeholder {
-        color: color-mix(in srgb, var(--soft) 80%, transparent);
-      }
-
-      textarea:hover,
-      input:hover,
-      select:hover {
-        border-color: var(--line-strong);
-      }
-
-      textarea:focus,
-      input:focus,
-      select:focus {
-        border-color: color-mix(in srgb, var(--accent-soft) 55%, var(--accent));
-        background: rgba(255, 255, 255, 0.72);
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.62),
-          0 0 0 4px var(--accent-wash);
-      }
-
-      select {
-        appearance: none;
-        cursor: pointer;
-        padding-right: 42px;
-        background-image: url("data:image/svg+xml,%3Csvg width='14' height='10' viewBox='0 0 14 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 2.25L7 7.25L12 2.25' stroke='%23716358' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 16px center;
-      }
-
-      .quick-actions,
-      .subgrid {
+      header { height: 80px; }
+      h1 { font-size: 19px; font-weight: 650; letter-spacing: .04em; }
+      header span { font: italic 16px Georgia, serif; color: var(--muted); }
+      header a { color: var(--muted); text-decoration: none; font-size: 13px; }
+      .workspace {
         display: grid;
-        gap: 12px;
-      }
-
-      .quick-actions {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .subgrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .template-options[hidden] {
-        display: none;
-      }
-
-      .download-action {
-        display: block;
-      }
-
-      .download-action button {
-        width: 100%;
-      }
-
-      button {
-        appearance: none;
-        border: 1px solid transparent;
-        border-radius: 18px;
-        padding: 14px 18px;
-        background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 84%, #5a4330) 100%);
-        color: color-mix(in srgb, var(--panel-strong) 88%, white);
-        font-family: inherit;
-        font-size: 14px;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        cursor: pointer;
-        box-shadow: 0 16px 28px rgba(45, 36, 29, 0.18);
-        transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease;
-      }
-
-      button:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 20px 34px rgba(45, 36, 29, 0.22);
-      }
-
-      button:active {
-        transform: translateY(0);
-      }
-
-      button.secondary {
-        background: rgba(255, 255, 255, 0.45);
-        color: var(--text);
-        border-color: var(--panel-border);
-        box-shadow: none;
-      }
-
-      button.secondary:hover {
-        background: rgba(255, 255, 255, 0.68);
-      }
-
-      .helper {
-        margin: 0;
-        padding-top: 6px;
-        border-top: 1px solid rgba(95, 71, 46, 0.1);
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.8;
-      }
-
-      .preview-panel {
-        position: sticky;
-        top: 28px;
-        padding: clamp(22px, 3vw, 34px);
-        display: grid;
-        gap: 18px;
-        background: rgba(255, 250, 244, 0.42);
-        box-shadow: var(--shadow-soft);
-      }
-
-      .preview-head {
-        display: flex;
-        justify-content: space-between;
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 24px;
         align-items: start;
-        gap: 16px;
       }
-
-      .dimension-label {
-        margin: 0;
-        padding: 8px 12px;
-        border-radius: 999px;
-        border: 1px solid rgba(95, 71, 46, 0.1);
-        background: rgba(255, 255, 255, 0.42);
-        color: var(--muted);
-        font-size: 12px;
-        white-space: nowrap;
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: 0 3px 10px #00000004;
+        min-width: 0;
       }
-
-      .canvas-shell {
-        position: relative;
-        width: 100%;
-        max-width: 620px;
-        margin: 0 auto;
-        padding: clamp(14px, 2vw, 22px);
-        border-radius: 12px;
-        background:
-          linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.22)),
-          rgba(255, 255, 255, 0.18);
-        border: 1px solid rgba(95, 71, 46, 0.08);
-        box-shadow: 0 14px 28px rgba(51, 36, 24, 0.08);
+      .controls { display: grid; gap: 20px; padding: 24px; }
+      h2 { font-size: 16px; font-weight: 600; }
+      .field { display: grid; gap: 8px; min-width: 0; }
+      .subgrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+      label, .caption, .dimension-label, #pageNumber, .status { color: var(--muted); font-size: 13px; }
+      .dimension-label, #pageNumber { font-variant-numeric: tabular-nums; }
+      input, select, textarea, button {
+        font: inherit;
+        color: inherit;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        min-width: 0;
+        padding: 10px 12px;
       }
-
-      canvas {
-        display: block;
-        width: 100%;
-        height: auto;
-        border-radius: 8px;
-        box-shadow: 0 14px 28px rgba(51, 36, 24, 0.1);
-        background: transparent;
-      }
-
-      .status {
-        min-height: 20px;
-        margin: 0;
-        color: #b74b5b;
-        font-size: 13px;
-      }
-
-      .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
+      input, textarea, select { width: 100%; }
+      textarea { min-height: 176px; resize: vertical; line-height: 1.85; padding: 14px; font-size: 15px; }
+      textarea::placeholder, input::placeholder { color: var(--muted); opacity: .78; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
+      button, select { cursor: pointer; }
+      button { font-weight: 500; transition: background .15s, border-color .15s; }
+      button:hover, select:hover { border-color: var(--accent); }
+      button:disabled { opacity: .4; cursor: default; }
+      .quick-actions button { padding: 3px 5px; font-size: 13px; border: none; color: var(--muted); }
+      .quick-actions button:hover, #sampleButton, header a:hover { color: var(--accent); }
+      .quick-actions button:hover { background: var(--wash); }
+      .divider { border-top: 1px solid var(--line); padding-top: 18px; }
+      .choices button { flex: 1; padding: 8px 0; }
+      .choices [aria-pressed="true"] { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+      #swatches { gap: 6px; padding: 3px; }
+      #swatches button {
+        flex: none;
+        width: min(32px, 10%);
+        aspect-ratio: 1;
         padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        border: 0;
+        border-radius: 50%;
+        border: 1px solid #80808040;
+        color: var(--ink);
+        background: var(--paper);
+        font: 600 16px Georgia, serif;
       }
-
-      .mobile-download-btn {
-        display: none;
-        width: 100%;
-        max-width: 620px;
-        margin: 2px auto 0;
+      #swatches button:hover, #swatches [aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+      #swatches button:focus-visible { box-shadow: 0 0 0 5px var(--focus-ring); }
+      .preview-panel { position: sticky; top: 16px; overflow: hidden; }
+      .preview-head { padding: 18px 24px; }
+      .canvas-shell {
+        display: grid;
+        place-items: center;
+        grid-template-columns: minmax(0, 1fr);
+        background: var(--stage);
+        padding: 32px;
+        height: clamp(350px, 100svh - 300px, 570px);
       }
-
-      .helper-link {
-        display: inline-block;
-        margin-top: 10px;
-        color: var(--soft);
-        font-size: 12px;
-        text-decoration: none;
+      #cardCanvas {
+        display: block;
+        max-width: 100%;
+        max-height: clamp(286px, 100svh - 364px, 506px);
+        filter: drop-shadow(0 12px 14px #00000018) drop-shadow(0 2px 3px #0000000d);
       }
-
-      .helper-link:hover {
-        color: var(--text);
+      .actions, #pager { justify-content: center; flex-wrap: wrap; }
+      .actions { padding: 18px 12px; }
+      .actions button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; }
+      #downloadButton { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+      #downloadButton:hover { filter: brightness(1.1); }
+      #pager { padding: 14px 6px 0; }
+      #pager button { font-size: 13px; padding: 6px 10px; }
+      .status { text-align: center; padding: 0 12px 14px; }
+      #statusText { color: #bf6144; }
+      .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+      @media (max-width: 900px) {
+        .app { width: min(580px, 94%); }
+        header { height: 60px; }
+        header span { display: none; }
+        .workspace { grid-template-columns: minmax(0,1fr); gap: 14px; }
+        .panel { border-radius: 15px; }
+        .preview-panel { grid-row: 1; position: static; }
+        .controls { padding: 18px; gap: 16px; }
+        .preview-head { padding: 12px 16px; }
+        .canvas-shell { padding: 18px; height: calc(36svh + 36px); }
+        #cardCanvas { max-height: 36svh; }
+        .actions { gap: 6px; padding: 12px 6px; }
+        .actions button { font-size: 13px; padding: 11px 9px; gap: 4px; }
+        textarea, input, select { font-size: 16px; }
+        textarea { min-height: 146px; }
       }
-
-      @media (max-width: 860px) {
-        .workspace {
-          grid-template-columns: 1fr;
-        }
-
-        .preview-panel {
-          position: static;
-        }
-      }
-
-      @media (max-width: 720px) {
-        .app {
-          width: min(100vw - 24px, 1360px);
-          padding: 20px 0 56px;
-        }
-
-        h1 {
-          font-size: 15px;
-          max-width: 30ch;
-        }
-
-        .hero-kicker {
-          font-size: clamp(30px, 9.6vw, 42px);
-        }
-
-        .hero {
-          margin-bottom: 24px;
-        }
-
-        .controls,
-        .preview-panel {
-          padding: 20px 18px;
-          border-radius: 14px;
-        }
-
-        .subgrid {
-          grid-template-columns: 1fr;
-        }
-
-        .preview-head {
-          flex-direction: column;
-        }
-
-        .mobile-download-btn {
-          display: block;
-        }
-      }
-
-      @media (max-width: 560px) {
-        .quick-actions {
-          grid-template-columns: 1fr;
-        }
-
-        textarea {
-          min-height: 190px;
-        }
+      @media (max-width: 370px) {
+        .actions svg { display: none; }
+        #pager { gap: 5px; }
+        #pager button { padding: 8px 5px; }
       }
     </style>
   </head>
   <body>
     <main class="app">
-      <section class="hero">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <p class="hero-kicker">Text Card Maker</p>
-            <h1>把文字整理成适合分享的卡片，支持添加链接生成二维码</h1>
-          </div>
+      <header>
+        <div class="row">
+          <svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
+            <rect x="3" y="6" width="22" height="27" rx="4" fill="#bbbbbb" transform="rotate(-12 14 19)"/>
+            <rect x="9" y="3" width="22" height="28" rx="4" fill="var(--accent)" transform="rotate(8 20 17)"/>
+            <path d="M14 11l12 1.7M13.4 15l12 1.7M12.8 19l7 .98" stroke="var(--panel)" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <h1>文字卡片</h1><span>Text Card Maker</span>
         </div>
-      </section>
+        <a href="https://github.com/walnut-a/text-card-maker" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </header>
 
       <section class="workspace">
         <form class="panel controls" id="controlsForm">
-          <div class="panel-heading">
-            <h2 class="section-title">编辑内容</h2>
-          </div>
-
           <div class="field">
-            <label for="contentInput">文字内容</label>
-            <textarea id="contentInput" spellcheck="false" placeholder="直接粘贴文章、摘录、短评、金句都可以。段落之间用空行分隔。" autofocus></textarea>
-          </div>
-
-          <div class="field">
-            <label for="linkInput">链接地址 (生成二维码，可选)</label>
-            <input id="linkInput" type="url" placeholder="https://..." />
-          </div>
-
-          <div class="subgrid template-options" id="lyricOptions" hidden>
-            <div class="field">
-              <label for="songInput">歌曲名</label>
-              <input id="songInput" type="text" placeholder="-- 歌名 · 歌手" />
+            <div class="row">
+              <h2><label for="contentInput" style="font: inherit; color: inherit">文字内容</label></h2>
+              <div class="quick-actions">
+                <button type="button" id="sampleButton">填入示例</button>
+                <button type="button" id="clearButton">清空</button>
+              </div>
             </div>
-            <div class="field">
-              <label for="songAlignSelect">歌曲名对齐</label>
-              <select id="songAlignSelect">
-                <option value="right" selected>右对齐</option>
-                <option value="left">左对齐</option>
-              </select>
-            </div>
+            <textarea id="contentInput" spellcheck="false" placeholder="写下文字，或粘贴带链接的 Markdown…"></textarea>
           </div>
-
-          <div class="quick-actions">
-            <button type="button" class="secondary" id="sampleButton">填入示例</button>
-            <button type="button" class="secondary" id="clearButton">清空内容</button>
+          <div class="field divider">
+            <span class="caption">卡片模板</span>
+            <div class="choices" id="templates" role="group" aria-label="卡片模板"></div>
           </div>
 
           <div class="subgrid">
             <div class="field">
-              <label for="templateSelect">卡片模板</label>
-              <select id="templateSelect">
-                <!-- Dynamically rendered by JS -->
-              </select>
+              <label id="signatureLabel" for="signatureInput">署名 · 可选</label>
+              <input id="signatureInput" type="text" placeholder="作者或出处" />
             </div>
             <div class="field">
-              <label for="themeSelect">卡片风格</label>
-              <select id="themeSelect">
-                <!-- Dynamically rendered by JS -->
+              <label for="signatureAlignSelect">署名对齐</label>
+              <select id="signatureAlignSelect">
+                <option value="right">右对齐</option>
+                <option value="left" selected>左对齐</option>
               </select>
             </div>
+          </div>
+
+          <div class="field">
+            <div class="row"><span class="caption">纸张颜色</span><span class="caption" id="themeName"></span></div>
+            <div class="choices" id="swatches" role="group" aria-label="纸张颜色"></div>
+          </div>
+          <div class="subgrid">
             <div class="field">
               <label for="fontSelect">字体选择</label>
               <select id="fontSelect">
@@ -536,7 +220,7 @@
               </select>
             </div>
             <div class="field">
-              <label for="ratioSelect">图片比例</label>
+              <label id="ratioLabel" for="ratioSelect">图片比例</label>
               <select id="ratioSelect">
                 <option value="4:5" selected>4:5</option>
                 <option value="1:1">1:1</option>
@@ -545,13 +229,14 @@
             </div>
           </div>
 
-          <div class="download-action">
-            <button type="button" id="downloadButton">下载 PNG</button>
+          <div class="field divider">
+            <label for="linkInput">二维码链接 · 可选</label>
+            <input id="linkInput" type="url" placeholder="https://…" />
+            <div class="row" id="linkSource" hidden>
+              <span class="caption" id="linkHint"></span>
+              <button type="button" id="useDetected" hidden>使用正文链接</button>
+            </div>
           </div>
-
-
-
-          <a class="helper-link" href="https://github.com/walnut-a/text-card-maker.git" target="_blank" rel="noreferrer">View on GitHub</a>
         </form>
 
         <section class="panel preview-panel">
@@ -566,9 +251,20 @@
             <canvas id="cardCanvas" width="900" height="1125"></canvas>
           </div>
 
-          <button id="mobileDownloadButton" class="mobile-download-btn">下载 PNG</button>
-
-          <p class="status" id="statusText"></p>
+          <div id="pager" hidden>
+            <button class="secondary" id="prev">上一张</button>
+            <span id="pageNumber" aria-live="polite"></span>
+            <button class="secondary" id="next">下一张</button>
+            <button class="secondary" id="all">全部下载 ZIP</button>
+          </div>
+          <div class="actions">
+            <button class="secondary" id="copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h12v13H8z M15 5V3H3v13h2"/></svg>复制图片</button>
+            <button class="secondary" id="share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>分享</button>
+            <button id="downloadButton"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg><span id="downloadLabel">下载 PNG</span></button>
+          </div>
+          <p class="status" role="status" id="feedback"></p>
+          <p class="status" role="status" id="statusText"></p>
+          <canvas id="batchCanvas" class="sr-only" aria-hidden="true"></canvas>
           <canvas id="qrCanvas" class="sr-only" width="280" height="280" aria-hidden="true"></canvas>
           <span class="sr-only" style="font-family: 'Noto Serif SC', serif;">字体预加载</span>
           <span class="sr-only" style="font-family: 'Noto Sans SC', sans-serif;">字体预加载</span>
@@ -606,10 +302,9 @@
         lyrics: {
           label: "歌词",
           sample: lyricsSampleText,
-          song: "-- 歌名 · 歌手",
+          signature: "下一阵风",
           sampleLink: "",
           defaultRatio: "4:5",
-          defaultSongAlign: "right",
         },
       };
 
@@ -745,17 +440,19 @@
       };
 
       const contentInput = document.getElementById("contentInput");
+      // 自动识别的地址由正文派生，只保存手动设置的链接。
+      const sampleUrl = "https://github.com/walnut-a/text-card-maker";
+      let manualLink = "";
+      let ignoredLink = "";
       const linkInput = document.getElementById("linkInput");
-      const songInput = document.getElementById("songInput");
-      const songAlignSelect = document.getElementById("songAlignSelect");
-      const lyricOptions = document.getElementById("lyricOptions");
-      const templateSelect = document.getElementById("templateSelect");
+      const signatureInput = document.getElementById("signatureInput");
+      const signatureAlignSelect = document.getElementById("signatureAlignSelect");
       const ratioSelect = document.getElementById("ratioSelect");
       let currentTemplate = "quote";
       let currentTheme = "light";
       let currentFont = "system"; // Default to system font
       let currentRatio = "4:5";
-      let currentSongAlign = "right";
+      let currentSignatureAlign = "left";
 
       const ratios = {
         "4:5": { width: 900, height: 1125 },
@@ -765,47 +462,12 @@
 
       const STORAGE_KEY = "text-card-maker.state.v1";
       const CARD_WIDTH = 900;
-      const FIXED_FONT_SIZE = 48;
+
 
       let qrious = null;
       let persistTimer = null;
 
-      const themeSelect = document.getElementById("themeSelect");
       const fontSelect = document.getElementById("fontSelect");
-
-      Object.entries(templates).forEach(([key, template]) => {
-        const option = document.createElement("option");
-        option.value = key;
-        option.textContent = template.label;
-        if (key === currentTemplate) {
-          option.selected = true;
-        }
-        templateSelect.appendChild(option);
-      });
-
-      templateSelect.addEventListener('change', (e) => {
-        currentTemplate = e.target.value;
-        updateTemplateOptions();
-        persistState();
-        drawCard();
-      });
-
-      // Populate theme select
-      Object.entries(themes).forEach(([key, theme]) => {
-        const option = document.createElement("option");
-        option.value = key;
-        option.textContent = theme.label;
-        if (key === currentTheme) {
-          option.selected = true;
-        }
-        themeSelect.appendChild(option);
-      });
-
-      themeSelect.addEventListener('change', (e) => {
-        currentTheme = e.target.value;
-        persistState();
-        drawCard();
-      });
 
       // Populate font select
       Object.entries(fonts).forEach(([key, font]) => {
@@ -830,8 +492,8 @@
         drawCard();
       });
 
-      songAlignSelect.addEventListener("change", (e) => {
-        currentSongAlign = e.target.value === "left" ? "left" : "right";
+      signatureAlignSelect.addEventListener("change", (e) => {
+        currentSignatureAlign = e.target.value === "left" ? "left" : "right";
         persistState();
         drawCard();
       });
@@ -839,7 +501,7 @@
       const sampleButton = document.getElementById("sampleButton");
       const clearButton = document.getElementById("clearButton");
       const downloadButton = document.getElementById("downloadButton");
-      const mobileDownloadButton = document.getElementById("mobileDownloadButton");
+
       const cardCanvas = document.getElementById("cardCanvas");
       const qrCanvas = document.getElementById("qrCanvas");
       const statusText = document.getElementById("statusText");
@@ -855,7 +517,8 @@
         }
         qrious = new QRious({
           element: qrCanvas,
-          size: 280,
+          size: 180,
+          padding: 16,
           value: "",
           background: "white",
           foreground: "black",
@@ -899,7 +562,7 @@
           "error",
           () => {
             qrScript.dataset.waiting = "false";
-            statusText.textContent = "二维码库加载失败，当前只能导出纯文字卡片。";
+            if (linkInput.value) statusText.textContent = "二维码库加载失败，当前只能导出纯文字卡片。";
           },
           { once: true }
         );
@@ -913,12 +576,16 @@
           const parsed = JSON.parse(raw);
           if (!parsed || typeof parsed !== "object") return null;
 
+          // 旧版只有歌词模板显示歌曲名，避免把其他模板隐藏的歌曲名印到图片上。
+          const signature = parsed.signature ?? (parsed.template === "lyrics" ? parsed.song : "");
+          const align = parsed.signatureAlign ?? parsed.songAlign;
           return {
             content: typeof parsed.content === "string" ? parsed.content : "",
+            ignoredLink: typeof parsed.ignoredLink === "string" ? parsed.ignoredLink : "",
             link: typeof parsed.link === "string" ? parsed.link : "",
-            song: typeof parsed.song === "string" ? parsed.song : "",
-            songAlign: parsed.songAlign === "left" ? "left" : parsed.songAlign === "right" ? "right" : "",
-            template: typeof parsed.template === "string" ? parsed.template : "",
+            signature: typeof signature === "string" ? signature : "",
+            signatureAlign: align === "right" ? "right" : "left",
+            template: Object.hasOwn(templates, parsed.template) ? parsed.template : "quote",
             theme: typeof parsed.theme === "string" ? parsed.theme : "",
             font: typeof parsed.font === "string" ? parsed.font : "",
             ratio: typeof parsed.ratio === "string" ? parsed.ratio : "",
@@ -934,9 +601,10 @@
             STORAGE_KEY,
             JSON.stringify({
               content: contentInput.value,
-              link: linkInput.value,
-              song: songInput.value,
-              songAlign: currentSongAlign,
+              link: manualLink,
+              ignoredLink,
+              signature: signatureInput.value,
+              signatureAlign: currentSignatureAlign,
               template: currentTemplate,
               theme: currentTheme,
               font: currentFont,
@@ -960,17 +628,16 @@
         if (!saved) return false;
 
         contentInput.value = saved.content;
-        linkInput.value = saved.link;
-        songInput.value = saved.song;
+        manualLink = saved.link;
+        ignoredLink = saved.ignoredLink;
+        signatureInput.value = saved.signature;
 
         if (saved.template && templates[saved.template]) {
           currentTemplate = saved.template;
-          templateSelect.value = saved.template;
         }
 
         if (saved.theme && themes[saved.theme]) {
           currentTheme = saved.theme;
-          themeSelect.value = saved.theme;
         }
 
         if (saved.font && fonts[saved.font]) {
@@ -983,17 +650,12 @@
           ratioSelect.value = saved.ratio;
         }
 
-        if (saved.songAlign) {
-          currentSongAlign = saved.songAlign;
-          songAlignSelect.value = saved.songAlign;
+        if (saved.signatureAlign) {
+          currentSignatureAlign = saved.signatureAlign;
+          signatureAlignSelect.value = saved.signatureAlign;
         }
 
-        updateTemplateOptions();
         return true;
-      }
-
-      function updateTemplateOptions() {
-        lyricOptions.hidden = currentTemplate !== "lyrics";
       }
 
       function normalizeText(input) {
@@ -1007,24 +669,66 @@
           .replace(/([a-zA-Z0-9])([\u4e00-\u9fa5\u3040-\u30ff])/g, '$1 $2');
       }
 
+      function parseSharedLink(raw) {
+        const original = { normalized: raw, link: "" };
+        const rows = raw.split("\n");
+        let link = "";
+        let linkIndex = -1;
+        for (const [i, row] of rows.entries()) {
+          const plain = row.trim().replace(/\\([\\[\]().:/?#&=_*%+!-])/g, "$1");
+          const match = /^\[([^\]\n]+)\]\((https?:\/\/[^\s\\]+)\)$/i.exec(plain);
+          if (!match) continue;
+          const [, title, url] = match;
+          if (link || !title.trim() || !isValidUrl(url)) return original;
+          let depth = 0;
+          for (const char of url) {
+            if (char === "(") depth++;
+            if (char === ")") depth--;
+            if (depth < 0) return original;
+          }
+          if (depth) return original;
+          linkIndex = i;
+          rows[i] = title.trim();
+          link = url;
+        }
+        if (!link) return original;
+        const normalized = rows.map(row => row.replace(/^\\#/, "#").replace(/\\\s*$/, "")).join("\n");
+        return { normalized, link, linkIndex };
+      }
+
+      function parseRecommendation(lines, linkIndex, url, normalized) {
+        if (!url || lines.slice(linkIndex + 1).some(Boolean)) return null;
+        const rawLines = normalized.split("\n");
+        const tags = [];
+        let start = 0;
+        while (start < linkIndex) {
+          const row = rawLines[start].trim().replace(/\\#/g, "#");
+          if (row && !/^#[^\s#]+(?:\s+#[^\s#]+)*$/.test(row)) break;
+          if (row) tags.push(...row.split(/\s+/));
+          start++;
+        }
+        let end = linkIndex;
+        while (end > start && !lines[end - 1]) end--;
+        const hasComment = start < end;
+        if (!hasComment && !tags.length) return null;
+        const title = lines[linkIndex];
+        return { tags, paragraphs: hasComment ? lines.slice(start, end) : [title], title, hasComment, url };
+      }
+
       function parseContent(text) {
-        const normalized = normalizeText(text);
+        const { normalized, link, linkIndex } = parseSharedLink(normalizeText(text));
         const lines = normalized
           ? normalized.split("\n").map((line) => addSpacesBetweenCJKAndAlphanumeric(line.replace(/[ \t]+/g, " ").trim()))
           : [];
         const hasText = lines.some(Boolean);
         const visibleLines = hasText ? lines : [];
-        const summaryText = addSpacesBetweenCJKAndAlphanumeric(
-          visibleLines.filter(Boolean).join(" ").replace(/\s+/g, " ").trim()
-        );
-
-        // No title extraction - treat all content as body paragraphs
         return {
-          title: "",
+          recommendation: parseRecommendation(visibleLines, linkIndex, link, normalized),
+          linkOnly: !!link && visibleLines.filter(Boolean).length === 1,
           paragraphs: visibleLines,
           lines: visibleLines,
           normalized,
-          summaryText,
+          link,
           hasText,
         };
       }
@@ -1039,34 +743,78 @@
         }
       }
 
+      const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh") : null;
+
+      const wordSegmenter = segmenter && new Intl.Segmenter("zh", { granularity: "word" });
+
       function wrapText(context, text, maxWidth) {
+        const chars = segmenter ? Array.from(segmenter.segment(text), item => item.segment) : Array.from(text);
+        const boundaries = new Set();
+        if (wordSegmenter) {
+          for (const word of wordSegmenter.segment(text)) boundaries.add(word.index);
+        }
+        const offsets = [0];
+        for (const char of chars) offsets.push(offsets[offsets.length - 1] + char.length);
         const lines = [];
-        let current = "";
-        const avoidStartChars = ['，', '。', '、', '；', '：', '？', '！', '”', '’', '》', '】', '）', ',', '.', '?', '!', '"', '\'', '>', ']', ')'];
-
-        for (let i = 0; i < text.length; i++) {
-          const char = text[i];
-          const testLine = current + char;
-          
-          if (context.measureText(testLine).width > maxWidth && current) {
-            // Check if current char is a punctuation that shouldn't start a line
-            if (avoidStartChars.includes(char)) {
-               // Push the char to current line anyway, let it overflow slightly
-               current += char;
-               continue;
-            } else {
-              lines.push(current);
-              current = char.trimStart();
-            }
-          } else {
-            current = testLine;
+        let start = 0;
+        while (start < chars.length) {
+          let end = start + 1;
+          let line = chars[start];
+          while (end < chars.length && context.measureText(line + chars[end]).width <= maxWidth) {
+            line += chars[end++];
           }
+          if (end < chars.length) {
+            let split = end;
+            if (chars.length - start <= 2 * (end - start)) {
+              const middle = Math.ceil((chars.length + start) / 2);
+              for (let i = Math.max(start + 2, middle - 2); i <= end; i++) {
+                if (/[，。！？；、：]/.test(chars[i - 1]) &&
+                    context.measureText(chars.slice(i).join("")).width <= maxWidth) {
+                  split = i;
+                  break;
+                }
+              }
+            }
+            // 最多回退两个字，避免把短词拆开或留下过大的行尾空隙。
+            if (wordSegmenter && !boundaries.has(offsets[split])) {
+              for (let i = split - 1; i >= Math.max(start + 3, split - 2); i--) {
+                if (boundaries.has(offsets[i])) {
+                  split = i;
+                  break;
+                }
+              }
+            }
+            const tail = chars.length - split;
+            if (tail <= 3 && split - start >= 6) {
+              const balanced = Math.ceil((start + chars.length) / 2);
+              if (context.measureText(chars.slice(balanced).join("")).width <= maxWidth) {
+                split = balanced;
+                if (wordSegmenter && !boundaries.has(offsets[split]) && split < end) split++;
+              }
+            } else if (tail === 1 && split - start > 2) split--;
+            while (split > start + 1 && (/[，。、；：？！…”’》】）, .?!>\])]/u.test(chars[split]) ||
+                   /[“‘《【（(]/u.test(chars[split - 1]) ||
+                   /[a-zA-Z0-9]/.test(chars[split - 1]) && /[a-zA-Z0-9]/.test(chars[split]))) split--;
+            // 最后两行英文按单词平衡宽度，避免单独剩下一个词。
+            if (chars.length - start <= 2 * (end - start) && /^[a-z0-9]/i.test(chars[start]) &&
+                !/[\u3400-\u9fff]/.test(chars.slice(start).join(""))) {
+              let best = Infinity;
+              for (let i = end; i > start; i--) {
+                if (chars[i - 1] !== " ") continue;
+                const right = context.measureText(chars.slice(i).join("")).width;
+                if (right > maxWidth) break;
+                const left = context.measureText(chars.slice(start, i).join("")).width;
+                if (Math.abs(left - right) < best) {
+                  best = Math.abs(left - right);
+                  split = i;
+                }
+              }
+            }
+            if (split > start + 1) end = split;
+          }
+          lines.push(chars.slice(start, end).join(""));
+          start = end;
         }
-
-        if (current) {
-          lines.push(current);
-        }
-
         return lines.length ? lines : [""];
       }
 
@@ -1079,23 +827,11 @@
         return result + "…";
       }
 
-      function roundedRect(context, x, y, width, height, radius) {
-        const r = Math.min(radius, width / 2, height / 2);
-        context.beginPath();
-        context.moveTo(x + r, y);
-        context.arcTo(x + width, y, x + width, y + height, r);
-        context.arcTo(x + width, y + height, x, y + height, r);
-        context.arcTo(x, y + height, x, y, r);
-        context.arcTo(x, y, x + width, y, r);
-        context.closePath();
-      }
-
       function setupCanvas(canvas, width, height) {
         const dpr = window.devicePixelRatio || 1;
         canvas.width = width * dpr;
         canvas.height = height * dpr;
-        canvas.style.width = "100%";
-        canvas.style.height = "auto";
+
         const ctx = canvas.getContext("2d");
         ctx.scale(dpr, dpr);
         return ctx;
@@ -1128,50 +864,50 @@
         }
       }
 
-      function getQuoteLayout(options) {
+      // QRious 使用 M 级纠错。按 UTF-8 字节数估算密度，尺寸包含白色静区。
+      function qrSizeForLink(link) {
+        const bytes = new Blob([link || ""]).size;
+        if (bytes <= 62) return 180;
+        if (bytes <= 84) return 196;
+        if (bytes <= 106) return 212;
+        if (bytes <= 152) return 244;
+        return 280;
+      }
+
+      function getArticleLayout(options) {
         const { paragraphs, selectedFont, width, maxCardHeight, hasQr } = options;
-        const bodySize = FIXED_FONT_SIZE;
-        const lineHeightRatio = 1.7;
+        const bodySize = options.size || 48;
+        const lineHeightRatio = options.lyrics ? 1.5 : options.isTitle ? 1.35 : 1.64;
         const lineHeight = bodySize * lineHeightRatio;
-        const frameMargin = width * 0.02;
+        const lyrics = options.lyrics;
+        const frameMargin = lyrics ? 50 : 22;
         const frameX = frameMargin;
         const frameY = frameMargin;
         const frameWidth = width - (frameMargin * 2);
-        const contentPadX = frameWidth * 0.08;
-        const contentPadTop = frameWidth * 0.055;
-        const contentPadBot = frameWidth * 0.05;
+        const contentPadX = frameWidth * (lyrics ? 0.095 : 0.08);
+        const contentPadTop = frameWidth * 0.08;
+        const contentPadBot = frameWidth * 0.08;
         const contentX = frameX + contentPadX;
         const contentY = frameY + contentPadTop;
         const contentWidth = frameWidth - (contentPadX * 2);
-        const footerHeight = hasQr ? 180 : 0;
+        const qrSize = hasQr ? options.qrSize : 0;
+        const footerHeight = hasQr ? qrSize + 35 : 0;
         const footerWithPadding = footerHeight > 0 ? footerHeight + 35 : 0;
-        const tempCanvas = document.createElement("canvas");
-        const tempCtx = tempCanvas.getContext("2d");
+        const tempCtx = byId("batchCanvas").getContext("2d");
+        tempCtx.letterSpacing = "0.5px";
         tempCtx.font = `400 ${bodySize}px ${selectedFont.family}`;
-
-        const bodyBlocks = paragraphs.map((paragraph) => ({
+        const bodyBlocks = paragraphs.map(paragraph => ({
+          size: bodySize,
+          weight: 400,
           lines: paragraph ? wrapText(tempCtx, paragraph, contentWidth) : [""],
-          lineHeight,
+          lineHeight: paragraph ? lineHeight : bodySize * 0.72,
         }));
 
-        let contentHeight = bodySize;
-        if (paragraphs.length === 0) {
-          contentHeight += lineHeight;
-        } else {
-          for (let i = 0; i < bodyBlocks.length; i++) {
-            contentHeight += bodyBlocks[i].lines.length * lineHeight;
-          }
-        }
-
-        let calculatedHeight = frameMargin * 2 + contentPadTop + contentHeight + contentPadBot + footerWithPadding;
-        let needsTruncation = false;
-        if (calculatedHeight > maxCardHeight) {
-          needsTruncation = true;
-          calculatedHeight = maxCardHeight;
-        }
-
+        const calculatedHeight = maxCardHeight;
+        const contentBottomLimit = calculatedHeight - frameMargin - contentPadBot - footerWithPadding;
         return {
-          variant: "quote",
+          variant: lyrics ? "lyrics" : "quote",
+          contentBottomLimit,
           bodyBlocks,
           bodySize,
           calculatedHeight,
@@ -1181,69 +917,48 @@
           contentX,
           contentY,
           footerHeight,
+          qrSize,
           footerWithPadding,
           frameHeight: calculatedHeight - frameMargin * 2,
           frameMargin,
           frameWidth,
           frameX,
           frameY,
-          needsTruncation,
           selectedFont,
         };
       }
 
       function getSummaryLayout(options) {
-        const { paragraphs, summaryText, selectedFont, width, maxCardHeight, hasQr, ratioKey, link } = options;
+        const { paragraphs, selectedFont, width, maxCardHeight, hasQr, ratioKey, link } = options;
         const frameMargin = width * 0.02;
         const frameX = frameMargin;
         const frameY = frameMargin;
         const frameWidth = width - (frameMargin * 2);
-        const joinedText = summaryText || paragraphs.filter(Boolean).join(" ");
         const calculatedHeight = maxCardHeight;
         const frameHeight = calculatedHeight - frameMargin * 2;
-        const bodySizeMap = hasQr ? {
-          "4:5": 86,
-          "1:1": 80,
-          "9:16": 92,
-        } : {
-          "4:5": 82,
-          "1:1": 76,
-          "9:16": 88,
-        };
-        const bodySize = bodySizeMap[ratioKey] || 84;
+        const bodySize = options.size || (hasQr ? 78 : 84);
         const fontWeight = hasQr ? 700 : 600;
-        const lineHeight = bodySize * (hasQr ? 1.18 : 1.24);
-        const contentX = frameX + frameWidth * (hasQr ? 0.085 : 0.11);
-        const contentWidth = frameWidth * (hasQr ? (ratioKey === "9:16" ? 0.74 : 0.78) : (ratioKey === "9:16" ? 0.68 : 0.7));
-        const qrSize = hasQr ? 74 : 0;
-        const footerHeight = hasQr ? 106 : 0;
-        const maxLines = ratioKey === "9:16" ? 5 : 4;
-        const tempCanvas = document.createElement("canvas");
-        const tempCtx = tempCanvas.getContext("2d");
+        const lineHeight = bodySize * 1.32;
+        const contentX = width * 0.105;
+        const contentWidth = width - 2 * contentX;
+        const qrSize = hasQr ? options.qrSize : 0;
+        const footerHeight = hasQr ? qrSize + 22 : 0;
+
+        const tempCtx = byId("batchCanvas").getContext("2d");
+        tempCtx.letterSpacing = "0px";
         tempCtx.font = `${fontWeight} ${bodySize}px ${selectedFont.family}`;
 
-        let lines = joinedText ? wrapText(tempCtx, joinedText, contentWidth) : [];
-        let needsTruncation = false;
-
-        if (!lines.length) {
-          lines = ["请输入文字..."];
-        }
-
-        if (lines.length > maxLines) {
-          needsTruncation = true;
-          lines = lines.slice(0, maxLines);
-          lines[maxLines - 1] = truncateLine(tempCtx, lines[maxLines - 1], contentWidth);
-        }
-
-        const textHeight = lines.length * lineHeight;
-        const contentY = hasQr
-          ? frameY + (ratioKey === "9:16" ? 128 : 102)
-          : Math.max(frameY + 118, frameY + (frameHeight - textHeight) / 2 - bodySize * 0.14);
-        const textBottom = contentY + textHeight;
+        const lines = paragraphs.length
+          ? paragraphs.flatMap(text => wrapText(tempCtx, text, contentWidth))
+          : ["请输入文字..."];
+        const contentY = frameY + (ratioKey === "9:16" ? 128 : 102);
         const footerY = frameY + frameHeight - footerHeight - 56;
+        const contentBottomLimit = footerY - 46;
 
         return {
           variant: "summary",
+          textAlign: "left",
+          contentBottomLimit,
           bodySize,
           calculatedHeight,
           contentWidth,
@@ -1261,117 +976,144 @@
           lineHeight,
           lines,
           linkLabel: getDomainLabel(link),
-          needsTruncation,
           qrSize,
           selectedFont,
-          textBottom,
         };
       }
 
-      function getLyricsLayout(options) {
-        const { lines, songName, songAlign, selectedFont, width, maxCardHeight, hasQr, ratioKey } = options;
-        const frameMarginRatioMap = {
-          "4:5": 0.055,
-          "1:1": 0.06,
-          "9:16": 0.05,
-        };
-        const frameMargin = Math.round(width * (frameMarginRatioMap[ratioKey] || 0.055));
-        const frameX = frameMargin;
-        const frameY = frameMargin;
-        const frameWidth = width - (frameMargin * 2);
-        const calculatedHeight = maxCardHeight;
-        const frameHeight = calculatedHeight - frameMargin * 2;
-        const contentPadX = frameWidth * (ratioKey === "9:16" ? 0.1 : 0.095);
-        const contentPadTop = frameWidth * (ratioKey === "9:16" ? 0.095 : 0.075);
-        const contentPadBot = frameWidth * (ratioKey === "9:16" ? 0.085 : 0.08);
-        const contentX = frameX + contentPadX;
-        const contentY = frameY + contentPadTop;
-        const contentWidth = frameWidth - contentPadX * 2;
-        const bodySizeMap = {
-          "4:5": 48,
-          "1:1": 44,
-          "9:16": 50,
-        };
-        const bodySize = bodySizeMap[ratioKey] || 45;
-        const lineHeight = bodySize * 1.42;
-        const blankLineHeight = bodySize * 0.78;
-        const songSize = Math.max(28, Math.round(bodySize * 0.68));
-        const songLineHeight = songName ? songSize * 1.5 : 0;
-        const qrSize = hasQr ? 96 : 0;
-        const qrBandHeight = hasQr ? qrSize + 38 : 0;
-        const songY = frameY + frameHeight - contentPadBot - qrBandHeight - bodySize * 0.18;
-        const contentBottomLimit = songY - songLineHeight - bodySize * 0.9;
-        const tempCanvas = document.createElement("canvas");
-        const tempCtx = tempCanvas.getContext("2d");
-        tempCtx.font = `400 ${bodySize}px ${selectedFont.family}`;
+      // 标签与原文信息随每页显示，过长时退回普通正文分页，避免隐藏内容。
+      function measureRecommendation(item, layout, qrSize) {
+        const ctx = byId("batchCanvas").getContext("2d");
+        const family = layout.selectedFont.family;
+        const textWidth = layout.contentWidth - (qrSize ? qrSize + 32 : 0);
+        ctx.letterSpacing = "0px";
+        ctx.font = `400 28px ${family}`;
+        const tagLines = [];
+        let row = "";
+        for (const tag of item.tags) {
+          if (ctx.measureText(tag).width > layout.contentWidth) return null;
+          const next = row ? row + "   " + tag : tag;
+          if (ctx.measureText(next).width > layout.contentWidth) {
+            tagLines.push(row);
+            row = tag;
+          } else row = next;
+        }
+        if (row) tagLines.push(row);
+        ctx.font = `600 30px ${family}`;
+        const titleLines = item.hasComment ? wrapText(ctx, item.title, textWidth) : [];
+        if (tagLines.length > 2 || titleLines.length > 3) return null;
+        const infoHeight = titleLines.length ? titleLines.length * 44 + 46 : 32;
+        const band = Math.max(qrSize, infoHeight);
+        const footerHeight = band + 34 + (layout.contentPadBot || 72) + layout.frameMargin;
+        return { tagLines, titleLines, qrSize, textWidth, infoHeight, band, footerHeight,
+          tagY: layout.contentY, domain: getDomainLabel(item.url) };
+      }
 
-        const lyricLines = lines.length ? lines : [];
-        const bodyBlocks = lyricLines.map((line) => ({
-          lines: line ? wrapText(tempCtx, line, contentWidth) : [""],
-          lineHeight: line ? lineHeight : blankLineHeight,
-        }));
-
-        let contentHeight = bodySize;
-        if (!bodyBlocks.length) {
-          contentHeight += lineHeight;
-        } else {
-          for (const block of bodyBlocks) {
-            contentHeight += block.lines.length * lineHeight;
+      function layoutPages(template, options) {
+        const summary = template === "summary";
+        const measure = summary ? getSummaryLayout : getArticleLayout;
+        const lyrics = template === "lyrics";
+        const signature = options.signature?.trim();
+        const align = options.signatureAlign === "right" ? "right" : "left";
+        const item = options.recommendation;
+        const useItem = item && (!options.link || options.link === item.url);
+        const isTitle = options.linkOnly || (useItem && !item.hasComment);
+        const sizes = summary ? [undefined, 76, 68, 60, 52] : lyrics ? [48, 44, 40, 36]
+          : isTitle ? [42, 38, 36] : [46, 42, 38, 36];
+        const qrSize = options.hasQr ? qrSizeForLink(options.link) : 0;
+        const content = useItem ? { ...options, paragraphs: item.paragraphs, hasQr: false } : options;
+        let base, rows, capacity, total;
+        for (const size of sizes) {
+          base = measure({ ...content, size, lyrics, isTitle, qrSize });
+          if (useItem) {
+            const info = measureRecommendation(item, base, qrSize);
+            if (!info) return layoutPages(template, { ...options, recommendation: null });
+            base.recommendation = info;
+            if (info.tagLines.length) base.contentY += info.tagLines.length * 40 + 22;
+            base.contentBottomLimit = base.calculatedHeight - info.footerHeight - 24;
           }
+          if (signature) base.contentBottomLimit -= 84;
+          capacity = base.contentBottomLimit - base.contentY;
+          const blocks = summary ? [base] : base.bodyBlocks;
+          rows = blocks.flatMap(block => block.lines.map(line => ({ lines: [line], lineHeight: block.lineHeight, size: block.size, weight: block.weight })));
+          total = rows.reduce((sum, row) => sum + row.lineHeight, 0);
+          if (total <= capacity) break;
         }
 
-        const needsTruncation = contentY + contentHeight > contentBottomLimit;
-        const signatureLineWidth = songName ? Math.round(bodySize * 1.55) : 0;
-        const signatureGap = songName ? Math.round(bodySize * 0.38) : 0;
-        tempCtx.font = `500 ${songSize}px ${selectedFont.family}`;
-        const measuredSongWidth = songName ? tempCtx.measureText(songName).width : 0;
-        const songTextMaxWidth = Math.max(0, contentWidth - signatureLineWidth - signatureGap);
-        const songTextWidth = Math.min(measuredSongWidth, songTextMaxWidth);
-        const signatureGroupWidth = signatureLineWidth + signatureGap + songTextWidth;
-        const signatureStartX = songAlign === "left" ? contentX : contentX + contentWidth - signatureGroupWidth;
-        const signatureLineX = signatureStartX;
-        const signatureLineEndX = signatureLineX + signatureLineWidth;
-        const songX = signatureLineEndX + signatureGap;
-
-        return {
-          variant: "lyrics",
-          blankLineHeight,
-          bodyBlocks,
-          bodySize,
-          calculatedHeight,
-          contentBottomLimit,
-          contentPadBot,
-          contentWidth,
-          contentX,
-          contentY,
-          frameHeight,
-          frameMargin,
-          frameWidth,
-          frameX,
-          frameY,
-          hasQr,
-          lineHeight,
-          needsTruncation,
-          qrBandHeight,
-          qrSize,
-          selectedFont,
-          signatureGap,
-          signatureGroupWidth,
-          signatureLineEndX,
-          signatureLineWidth,
-          signatureLineX,
-          songAlign: songAlign === "left" ? "left" : "right",
-          songLineHeight,
-          songName,
-          songSize,
-          songTextMaxWidth,
-          songTextWidth,
-          songX,
-          songY,
-        };
+        // Balance the last page without changing font size between pages.
+        const pages = [];
+        let index = 0;
+        const maxStep = base.lineHeight || base.bodySize * 1.68;
+        const pageCount = Math.ceil(total / (Math.max(1, Math.floor(capacity / maxStep)) * maxStep));
+        const target = total <= capacity ? total : total / pageCount;
+        do {
+          const start = index;
+          let usedHeight = 0;
+          while (index < rows.length && (index === start || usedHeight + rows[index].lineHeight <= capacity)) {
+            usedHeight += rows[index++].lineHeight;
+            if (usedHeight >= target - 0.001 && total > capacity) break;
+          }
+          const page = { ...base, usedHeight };
+          const group = rows.slice(start, index);
+          if (summary) page.lines = group.map(row => row.lines[0]);
+          else page.bodyBlocks = group;
+          const space = Math.max(0, capacity - usedHeight);
+          if (summary && !options.hasQr && !useItem) page.contentY += space * 0.48;
+          if (template === "quote" && total <= capacity) {
+            // 原版长文按内容收高，所选比例限定最大高度。
+            page.calculatedHeight = Math.ceil(base.calculatedHeight - space + Math.min(space, 44));
+            const reduction = base.calculatedHeight - page.calculatedHeight;
+            page.frameHeight -= reduction;
+            page.contentBottomLimit -= reduction;
+          }
+          page.signature = signature ? {
+            text: signature,
+            align,
+            x: page.contentX + (align === "right" ? page.contentWidth : 0),
+            y: (lyrics ? page.contentBottomLimit : page.contentY + usedHeight) + 56,
+          } : null;
+          pages.push(page);
+        } while (index < rows.length);
+        pages.forEach((page, i) => {
+          page.number = i + 1;
+          page.count = pages.length;
+        });
+        return pages;
       }
 
-      function renderQuoteContent(context, layout, options) {
+      function drawQr(ctx, canvas, x, y, size) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(canvas, Math.round(x), Math.round(y), size, size);
+        ctx.restore();
+      }
+
+      function renderRecommendation(ctx, layout, theme, qrCanvas) {
+        const {contentX: x, contentWidth, calculatedHeight, selectedFont, recommendation: info} = layout;
+        const {tagLines, tagY, titleLines, domain, footerHeight, band, infoHeight, qrSize, textWidth} = info;
+        const divider = calculatedHeight - footerHeight;
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.letterSpacing = "0px";
+        ctx.fillStyle = theme.ink;
+        ctx.globalAlpha = 0.65;
+        ctx.font = `400 28px ${selectedFont.family}`;
+        tagLines.forEach((line, i) => ctx.fillText(line, x, tagY + 28 + i * 40));
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = theme.cardStroke;
+        ctx.fillRect(x, divider, contentWidth, 1.5);
+        const top = divider + 34 + (band - infoHeight) / 2;
+        ctx.fillStyle = theme.ink;
+        ctx.font = `600 30px ${selectedFont.family}`;
+        titleLines.forEach((line, i) => ctx.fillText(line, x, top + 32 + i * 44));
+        ctx.globalAlpha = 0.82;
+        ctx.font = "400 28px system-ui, sans-serif";
+        ctx.fillText(truncateLine(ctx, domain, textWidth), x, top + infoHeight - 5);
+        ctx.restore();
+        if (qrSize) drawQr(ctx, qrCanvas, x + contentWidth - qrSize, divider + 34 + (band - qrSize) / 2, qrSize);
+      }
+
+      function renderArticleContent(context, layout, options) {
         const { paragraphs, selectedTheme, hasQr, qrCanvas, contentWidth } = options;
         const {
           bodyBlocks,
@@ -1380,16 +1122,14 @@
           contentX,
           contentY,
           footerHeight,
-          footerWithPadding,
           frameHeight,
           frameX,
           frameY,
           frameWidth,
-          needsTruncation,
           selectedFont,
         } = layout;
 
-        const contentBottomLimit = frameY + frameHeight - contentPadBot - footerWithPadding;
+
         context.textBaseline = "alphabetic";
         context.font = `400 ${bodySize}px ${selectedFont.family}`;
         if (context.letterSpacing !== undefined) {
@@ -1397,41 +1137,17 @@
         }
         context.fillStyle = selectedTheme.ink;
 
-        let cursorY = contentY + bodySize;
-
+        let top = contentY;
         if (!paragraphs.length) {
           context.fillStyle = selectedTheme.meta;
-          context.fillText("请输入文字...", contentX, cursorY);
+          context.fillText("请输入文字...", contentX, top + bodySize);
         }
-
-        let roomRanOut = false;
-        for (let blockIndex = 0; blockIndex < bodyBlocks.length; blockIndex += 1) {
-          const block = bodyBlocks[blockIndex];
-          for (let lineIndex = 0; lineIndex < block.lines.length; lineIndex += 1) {
-            const remaining = contentBottomLimit - cursorY;
-
-            if (remaining < block.lineHeight * 0.5) {
-              roomRanOut = true;
-              break;
-            }
-
-            let line = block.lines[lineIndex];
-            const hasMoreLines = lineIndex < block.lines.length - 1;
-            const hasMoreBlocks = blockIndex < bodyBlocks.length - 1;
-            const hasMoreContent = hasMoreLines || hasMoreBlocks;
-
-            if (needsTruncation && remaining < block.lineHeight * 1.5 && hasMoreContent) {
-              line = truncateLine(context, line, contentWidth);
-              context.fillText(line, contentX, cursorY);
-              roomRanOut = true;
-              break;
-            }
-
-            context.fillText(line, contentX, cursorY);
-            cursorY += block.lineHeight;
+        for (const block of bodyBlocks) {
+          context.font = `${block.weight} ${block.size}px ${selectedFont.family}`;
+          for (const line of block.lines) {
+            context.fillText(line, contentX, top + block.size);
+            top += block.lineHeight;
           }
-          if (roomRanOut) break;
-
         }
 
         if (hasQr) {
@@ -1444,11 +1160,11 @@
           context.lineTo(contentX + contentWidth, dividerY);
           context.stroke();
 
-          const qrSize = 120;
+          const qrSize = layout.qrSize;
           const qrX = contentX + contentWidth - qrSize;
           const qrY = footerY;
 
-          context.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+          drawQr(context, qrCanvas, qrX, qrY, qrSize);
           context.fillStyle = selectedTheme.meta;
           context.font = `400 26px ${selectedFont.family}`;
           context.textAlign = "right";
@@ -1476,13 +1192,13 @@
           frameX,
           qrSize,
           selectedFont,
-          textBottom,
         } = layout;
 
         context.textBaseline = "alphabetic";
         context.font = `${fontWeight} ${bodySize}px ${selectedFont.family}`;
         context.fillStyle = lines[0] === "请输入文字..." ? selectedTheme.meta : selectedTheme.ink;
 
+        context.textAlign = layout.textAlign;
         let cursorY = contentY + bodySize;
         for (const line of lines) {
           context.fillText(line, contentX, cursorY);
@@ -1491,7 +1207,7 @@
 
         if (hasQr) {
           const dividerY = footerY - 24;
-          const qrX = frameX + frameWidth - 86 - qrSize;
+          const qrX = contentX + contentWidth - qrSize;
           const qrY = footerY;
           const metaX = contentX;
           const metaWidth = qrX - metaX - 28;
@@ -1500,221 +1216,145 @@
           context.lineWidth = 1;
           context.beginPath();
           context.moveTo(contentX, dividerY);
-          context.lineTo(frameX + frameWidth - 86, dividerY);
-          context.stroke();
-
-          context.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
-          context.fillStyle = selectedTheme.meta;
-          context.font = `500 18px ${selectedFont.family}`;
-          context.fillText("查看原文", metaX, qrY + 22);
-          context.font = `400 18px ${selectedFont.family}`;
-          context.fillText(linkLabel || "链接二维码", metaX, qrY + 50, metaWidth);
-        }
-      }
-
-      function renderLyricsContent(context, layout, options) {
-        const { selectedTheme, hasQr, qrCanvas, contentWidth } = options;
-        const {
-          bodyBlocks,
-          bodySize,
-          contentBottomLimit,
-          contentX,
-          contentY,
-          frameHeight,
-          frameX,
-          frameY,
-          frameWidth,
-          needsTruncation,
-          qrSize,
-          selectedFont,
-          signatureLineEndX,
-          signatureLineWidth,
-          signatureLineX,
-          songAlign,
-          songName,
-          songSize,
-          songTextMaxWidth,
-          songX,
-          songY,
-        } = layout;
-
-        context.textBaseline = "alphabetic";
-        context.font = `400 ${bodySize}px ${selectedFont.family}`;
-        if (context.letterSpacing !== undefined) {
-          context.letterSpacing = "0.5px";
-        }
-        context.fillStyle = selectedTheme.ink;
-
-        let cursorY = contentY + bodySize;
-
-        if (!bodyBlocks.length) {
-          context.fillStyle = selectedTheme.meta;
-          context.fillText("请输入歌词...", contentX, cursorY);
-        }
-
-        let roomRanOut = false;
-        for (let blockIndex = 0; blockIndex < bodyBlocks.length; blockIndex += 1) {
-          const block = bodyBlocks[blockIndex];
-          for (let lineIndex = 0; lineIndex < block.lines.length; lineIndex += 1) {
-            const remaining = contentBottomLimit - cursorY;
-
-            if (remaining < block.lineHeight * 0.5) {
-              roomRanOut = true;
-              break;
-            }
-
-            let line = block.lines[lineIndex];
-            const hasMoreLines = lineIndex < block.lines.length - 1;
-            const hasMoreBlocks = blockIndex < bodyBlocks.length - 1;
-            const hasMoreContent = hasMoreLines || hasMoreBlocks;
-
-            if (needsTruncation && remaining < block.lineHeight * 1.5 && hasMoreContent) {
-              line = truncateLine(context, line, contentWidth);
-              context.fillText(line, contentX, cursorY);
-              roomRanOut = true;
-              break;
-            }
-
-            if (line) {
-              context.fillText(line, contentX, cursorY);
-            }
-            cursorY += block.lineHeight;
-          }
-          if (roomRanOut) break;
-        }
-
-        if (songName) {
-          const signatureLineY = songY - songSize * 0.38;
-          context.save();
-          context.globalAlpha = 0.6;
-          context.strokeStyle = selectedTheme.meta;
-          context.lineWidth = 1;
-          context.beginPath();
-          context.moveTo(signatureLineX, signatureLineY);
-          context.lineTo(signatureLineEndX, signatureLineY);
-          context.stroke();
-          context.restore();
-
-          context.fillStyle = selectedTheme.meta;
-          context.font = `500 ${songSize}px ${selectedFont.family}`;
-          context.textAlign = "left";
-          context.fillText(truncateLine(context, songName, songTextMaxWidth), songX, songY);
-          context.textAlign = "left";
-        }
-
-        if (hasQr) {
-          const qrY = frameY + frameHeight - qrSize - 34;
-          const qrX = frameX + frameWidth - (frameWidth * 0.1) - qrSize;
-          const dividerY = qrY - 24;
-
-          context.strokeStyle = selectedTheme.cardStroke;
-          context.lineWidth = 1;
-          context.beginPath();
-          context.moveTo(contentX, dividerY);
           context.lineTo(contentX + contentWidth, dividerY);
           context.stroke();
 
-          context.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+          drawQr(context, qrCanvas, qrX, qrY, qrSize);
           context.fillStyle = selectedTheme.meta;
-          context.font = `400 20px ${selectedFont.family}`;
-          context.textAlign = "right";
-          context.fillText("扫码查看", qrX - 22, qrY + 38);
-          context.fillText("相关链接", qrX - 22, qrY + 68);
-          context.textAlign = "left";
+          context.font = `500 24px ${selectedFont.family}`;
+          context.fillText("查看原文", metaX, qrY + qrSize / 2 - 10);
+          context.save();
+          context.fillStyle = selectedTheme.ink;
+          context.globalAlpha = 0.82;
+          context.font = "400 28px system-ui, sans-serif";
+          context.fillText(truncateLine(context, linkLabel || "链接二维码", metaWidth), metaX, qrY + qrSize / 2 + 32);
+          context.restore();
         }
       }
 
-      function drawCard() {
+      let pages = [];
+      let pageIndex = 0;
+      let renderOptions;
+      const byId = id => document.getElementById(id);
+
+      function makeChoices(container, items, choose) {
+        return Object.entries(items).map(([key, item]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = item.card ? "文" : item.label;
+          button.title = item.label;
+          button.setAttribute("aria-label", item.label);
+          if (item.card) button.setAttribute("style", "--paper:" + item.card + ";--ink:" + item.ink);
+          button.addEventListener("click", () => {
+            choose(key);
+            persistState();
+            drawCard();
+          });
+          byId(container).appendChild(button);
+          return value => button.setAttribute("aria-pressed", String(value === key));
+        });
+      }
+      const templateChoices = makeChoices("templates", templates, key => {
+        currentTemplate = key;
+        if (!signatureInput.value) {
+          currentSignatureAlign = key === "lyrics" ? "right" : "left";
+          signatureAlignSelect.value = currentSignatureAlign;
+        }
+      });
+      const themeChoices = makeChoices("swatches", themes, key => {
+        currentTheme = key;
+      });
+
+      function drawCard(index = 0) {
+        byId("signatureLabel").textContent = currentTemplate === "lyrics" ? "歌曲名 · 可选" : "署名 · 可选";
+        byId("ratioLabel").textContent = currentTemplate === "quote" ? "最大比例" : "图片比例";
+        templateChoices.forEach(update => update(currentTemplate));
+        themeChoices.forEach(update => update(currentTheme));
+        byId("themeName").textContent = themes[currentTheme].label;
         const selectedTheme = themes[currentTheme];
         const selectedFont = fonts[currentFont];
         const text = contentInput.value;
-        const link = linkInput.value.trim();
-        const songName = songInput.value.trim();
-        const { paragraphs, lines, summaryText } = parseContent(text);
+        const { paragraphs, link: detected, recommendation, linkOnly } = parseContent(text);
+        const signature = signatureInput.value.trim();
+        if (ignoredLink !== detected) ignoredLink = "";
+        if (detected && manualLink === sampleUrl && linkInput.dataset.sample === "true") {
+          manualLink = "";
+          delete linkInput.dataset.sample;
+        }
+        const link = manualLink.trim() || (ignoredLink ? "" : detected);
+        if (linkInput.value.trim() !== link) linkInput.value = link;
+        byId("linkSource").hidden = !detected;
+        byId("linkHint").textContent = link === detected ? "已从正文识别链接"
+          : link ? "已使用手动链接" : "已关闭正文二维码";
+        byId("useDetected").hidden = !detected || link === detected;
         const hasQr = !!(qrious && isValidUrl(link));
 
-        statusText.textContent = isValidUrl(link) || !link ? "" : "链接格式不正确，二维码已自动关闭。";
-
-        if (hasQr) {
-          qrious.value = link;
-          qrious.size = 280;
-          qrious.foreground = selectedTheme.ink;
-          qrious.background = selectedTheme.card;
-        }
+        statusText.textContent = !link || hasQr ? "" : isValidUrl(link)
+          ? "二维码组件未就绪，当前图片不含二维码。" : "链接格式不正确，二维码已自动关闭。";
 
         const selectedRatio = ratios[currentRatio] || ratios["4:5"];
         const width = selectedRatio.width || CARD_WIDTH;
         const maxCardHeight = selectedRatio.height;
-        let layout;
-        if (currentTemplate === "summary") {
-          layout = getSummaryLayout({
-              paragraphs,
-              summaryText,
-              selectedFont,
-              width,
-              maxCardHeight,
-              hasQr,
-              ratioKey: currentRatio,
-              link,
-            });
-        } else if (currentTemplate === "lyrics") {
-          layout = getLyricsLayout({
-              lines,
-              songName,
-              songAlign: currentSongAlign,
-              selectedFont,
-              width,
-              maxCardHeight,
-              hasQr,
-              ratioKey: currentRatio,
-            });
-        } else {
-          layout = getQuoteLayout({
-              paragraphs,
-              selectedFont,
-              width,
-              maxCardHeight,
-              hasQr,
-            });
+        pages = layoutPages(currentTemplate, {
+          paragraphs, recommendation, linkOnly, selectedFont, width, maxCardHeight, hasQr,
+          signature, signatureAlign: currentSignatureAlign, ratioKey: currentRatio, link
+        });
+        if (hasQr) {
+          const first = pages[0];
+          qrious.set({ value: link, size: first.recommendation?.qrSize || first.qrSize });
         }
+        renderOptions = { width, selectedTheme, hasQr, paragraphs, qrCanvas };
+        showPage(index);
+      }
+
+      function showPage(index) {
+        pageIndex = Math.max(0, Math.min(index, pages.length - 1));
+        byId("pager").hidden = pages.length === 1;
+        byId("pageNumber").textContent = (pageIndex + 1) + " / " + pages.length;
+        byId("prev").disabled = !pageIndex;
+        byId("next").disabled = pageIndex === pages.length - 1;
+        byId("downloadLabel").textContent = pages.length > 1 ? "下载本张" : "下载 PNG";
+        byId("feedback").textContent = "";
+        paint(cardCanvas, pages[pageIndex], renderOptions);
+        dimensionLabel.textContent = cardCanvas.width + " × " + cardCanvas.height;
+      }
+
+      function paint(canvas, layout, options) {
+        const { width, selectedTheme, paragraphs, qrCanvas } = options;
+        const hasQr = options.hasQr && !layout.recommendation;
         const height = layout.calculatedHeight;
-        const frameHeight = layout.frameHeight;
-        const frameX = layout.frameX;
-        const frameY = layout.frameY;
-        const frameWidth = layout.frameWidth;
-
-        const ctx = setupCanvas(cardCanvas, width, height);
-        dimensionLabel.textContent = width + " × " + Math.round(height);
-        const cardCornerRadius = 10;
-
-        // 1. Base Background with rounded corners
+        const ctx = setupCanvas(canvas, width, height);
+        const hasFrame = layout.variant !== "summary";
+        const innerRadius = 10;
+        const outerRadius = hasFrame ? layout.frameMargin + innerRadius : 32;
         ctx.save();
-        roundedRect(ctx, 0, 0, width, height, cardCornerRadius);
+        ctx.beginPath();
+        ctx.roundRect(0, 0, width, height, outerRadius);
         ctx.clip();
         selectedTheme.background(ctx, width, height);
-        ctx.restore();
-
-        if (layout.variant !== "summary") {
-          // 2. Card Frame with rounded corners
+        if (hasFrame) {
           ctx.save();
           ctx.strokeStyle = selectedTheme.cardStroke;
-          ctx.lineWidth = 1;
-          roundedRect(ctx, frameX, frameY, frameWidth, frameHeight, cardCornerRadius);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(layout.frameX, layout.frameY, layout.frameWidth, layout.frameHeight, innerRadius);
           ctx.stroke();
+          ctx.restore();
+        }
+        if (layout.count > 1) {
+          ctx.save();
+          ctx.fillStyle = selectedTheme.ink;
+          ctx.globalAlpha = 0.62;
+          ctx.textAlign = "center";
+          ctx.font = "400 22px Georgia, serif";
+          ctx.fillText(layout.number + "  /  " + layout.count, width / 2, height - (layout.variant === "lyrics" ? 21 : 47));
           ctx.restore();
         }
 
         if (layout.variant === "summary") {
           renderSummaryContent(ctx, layout, { selectedTheme, hasQr, qrCanvas });
-        } else if (layout.variant === "lyrics") {
-          renderLyricsContent(ctx, layout, {
-            selectedTheme,
-            hasQr,
-            qrCanvas,
-            contentWidth: layout.contentWidth,
-          });
         } else {
-          renderQuoteContent(ctx, layout, {
+          renderArticleContent(ctx, layout, {
             paragraphs,
             selectedTheme,
             hasQr,
@@ -1722,36 +1362,125 @@
             contentWidth: layout.contentWidth,
           });
         }
+        if (layout.recommendation) renderRecommendation(ctx, layout, selectedTheme, qrCanvas);
+        if (layout.signature) {
+          const { text, align, x, y } = layout.signature;
+          ctx.save();
+          ctx.fillStyle = selectedTheme.ink;
+          ctx.globalAlpha = 0.72;
+          ctx.font = `400 28px ${layout.selectedFont.family}`;
+          ctx.letterSpacing = "0px";
+          ctx.textAlign = align;
+          const lyrics = layout.variant === "lyrics";
+          const label = truncateLine(ctx, text, layout.contentWidth - (lyrics ? 88 : 0));
+          if (lyrics) {
+            const start = align === "right" ? x - ctx.measureText(label).width - 88 : x;
+            ctx.globalAlpha = 0.32;
+            ctx.fillRect(start, y - 11, 66, 2);
+            ctx.globalAlpha = 0.72;
+          }
+          ctx.fillText(label, lyrics && align === "left" ? x + 88 : x, y);
+          ctx.restore();
+        }
+        ctx.restore();
       }
 
-      function downloadImage() {
-        const safeName = "share-card-" + Date.now() + ".png";
-        if (cardCanvas.toBlob) {
-          cardCanvas.toBlob((blob) => {
-            if (!blob) return;
-            const link = document.createElement("a");
-            const objectUrl = URL.createObjectURL(blob);
-            link.download = safeName;
-            link.href = objectUrl;
-            link.click();
-            URL.revokeObjectURL(objectUrl);
-          }, "image/png");
-          return;
-        }
+      function png(canvas) {
+        return new Promise((resolve, reject) => canvas.toBlob(blob =>
+          blob ? resolve(blob) : reject(new Error("PNG 编码失败")), "image/png"));
+      }
 
+      function saveFile(blob, name) {
         const link = document.createElement("a");
-        link.download = safeName;
-        link.href = cardCanvas.toDataURL("image/png");
+        link.download = name;
+        link.href = URL.createObjectURL(blob);
         link.click();
+        window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      }
+
+      // PNG 已经压缩，使用 ZIP 的存储模式，离线也能打包。
+      function zipImages(images) {
+        const data = [], directory = [];
+        let offset = 0, directorySize = 0;
+        function record(...fields) {
+          const bytes = [];
+          for (const [value, size] of fields) {
+            for (let i = 0; i < size; i++) bytes.push((value >>> (8 * i)) & 255);
+          }
+          return new Uint8Array(bytes);
+        }
+        images.forEach((image, index) => {
+          const name = new TextEncoder().encode("card-" + String(index + 1).padStart(4, "0") + ".png");
+          let crc = -1;
+          for (const byte of image) {
+            crc ^= byte;
+            for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+          }
+          const common = record([20,2], [0,2], [0,2], [0,2], [33,2], [~crc,4],
+            [image.length,4], [image.length,4], [name.length,2], [0,2]);
+          data.push(record([0x04034b50,4]), common, name, image);
+          directory.push(record([0x02014b50,4], [20,2]), common, record([0,2], [0,2], [0,2], [0,4], [offset,4]), name);
+          offset += 30 + name.length + image.length;
+          directorySize += 46 + name.length;
+        });
+        if (images.length >= 65535 || offset + directorySize >= 2 ** 32) throw new Error("ZIP 过大");
+        const end = record([0x06054b50,4], [0,4], [images.length,2], [images.length,2],
+          [directorySize,4], [offset,4], [0,2]);
+        return new Blob([...data, ...directory, end], { type: "application/zip" });
+      }
+
+      async function downloadAll() {
+        const batch = pages;
+        const canvas = byId("batchCanvas");
+        const images = [];
+        byId("all").disabled = true;
+        try {
+          for (const page of batch) {
+            if (batch !== pages) return;
+            byId("feedback").textContent = "正在生成 " + (images.length + 1) + " / " + batch.length;
+            paint(canvas, page, renderOptions);
+            images.push(new Uint8Array(await (await png(canvas)).arrayBuffer()));
+          }
+          if (batch !== pages) return;
+          saveFile(zipImages(images), "cards-" + Date.now() + ".zip");
+          byId("feedback").textContent = "";
+        } catch {
+          byId("feedback").textContent = "打包失败，请逐张下载。";
+        } finally {
+          canvas.width = canvas.height = 0;
+          byId("all").disabled = false;
+        }
+      }
+
+      async function exportPage(action) {
+        const feedback = byId("feedback");
+        feedback.textContent = "";
+        const name = "card-" + Date.now() + "-" + (pageIndex + 1) + ".png";
+        try {
+          if (action === "copy") {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": png(cardCanvas) })]);
+            feedback.textContent = "图片已复制";
+          } else {
+            const blob = await png(cardCanvas);
+            if (action === "download") return saveFile(blob, name);
+            const files = [new File([blob], name, { type: "image/png" })];
+            if (!navigator.canShare?.({ files })) throw new Error("无法分享文件");
+            await navigator.share({ files });
+          }
+        } catch (error) {
+          if (error.name !== "AbortError") feedback.textContent = action === "download"
+            ? "图片生成失败，请重试。" : "当前无法" + (action === "copy" ? "复制" : "分享") + "图片，请下载 PNG。";
+        }
       }
 
       function fillSample() {
         const activeTemplate = templates[currentTemplate] || templates.quote;
         contentInput.value = activeTemplate.sample;
-        linkInput.value = activeTemplate.sampleLink ?? "https://github.com/walnut-a/text-card-maker";
-        songInput.value = activeTemplate.song || "";
+        manualLink = activeTemplate.sampleLink ?? sampleUrl;
+        linkInput.dataset.sample = "true";
+        ignoredLink = "";
+        signatureInput.value = activeTemplate.signature || "";
 
-        themeSelect.value = "light";
         currentTheme = "light";
 
         fontSelect.value = "system";
@@ -1760,25 +1489,30 @@
         ratioSelect.value = activeTemplate.defaultRatio;
         currentRatio = activeTemplate.defaultRatio;
 
-        currentSongAlign = activeTemplate.defaultSongAlign || "right";
-        songAlignSelect.value = currentSongAlign;
+        currentSignatureAlign = currentTemplate === "lyrics" ? "right" : "left";
+        signatureAlignSelect.value = currentSignatureAlign;
 
-        updateTemplateOptions();
         persistState();
         drawCard();
       }
 
       function clearAll() {
         contentInput.value = "";
-        linkInput.value = "";
-        songInput.value = "";
+        manualLink = "";
+        ignoredLink = "";
+        signatureInput.value = "";
         persistState();
         drawCard();
       }
 
       function bindRealtimeRefresh() {
-        [contentInput, linkInput, songInput].forEach((element) => {
+        [contentInput, linkInput, signatureInput].forEach((element) => {
           element.addEventListener("input", () => {
+            if (element === linkInput) {
+              delete linkInput.dataset.sample;
+              manualLink = linkInput.value.trim();
+              ignoredLink = manualLink ? "" : parseContent(contentInput.value).link;
+            }
             schedulePersistState();
             drawCard();
           });
@@ -1789,33 +1523,32 @@
         });
       }
 
+      byId("useDetected").addEventListener("click", () => {
+        manualLink = "";
+        ignoredLink = "";
+        persistState();
+        drawCard();
+      });
       sampleButton.addEventListener("click", fillSample);
       clearButton.addEventListener("click", clearAll);
-      downloadButton.addEventListener("click", downloadImage);
-      mobileDownloadButton.addEventListener("click", downloadImage);
+      byId("prev").addEventListener("click", () => showPage(pageIndex - 1));
+      byId("next").addEventListener("click", () => showPage(pageIndex + 1));
+      byId("all").addEventListener("click", downloadAll);
+      byId("copy").hidden = !window.navigator?.clipboard?.write || !window.ClipboardItem;
+      byId("share").hidden = !window.navigator?.share || !window.navigator?.canShare;
+      byId("copy").addEventListener("click", () => exportPage("copy"));
+      byId("share").addEventListener("click", () => exportPage("share"));
+      downloadButton.addEventListener("click", () => exportPage("download"));
       bindRealtimeRefresh();
       applyPersistedState();
-      updateTemplateOptions();
       ensureQrReady();
 
       // Initial draw
       drawCard();
 
-      // Preload web fonts in background for better performance when switching
-      if (document.fonts && document.fonts.load) {
-        // Preload both fonts with specific weight
-        Promise.all([
-          document.fonts.load("400 54px 'Noto Serif SC'"),
-          document.fonts.load("400 54px 'Noto Sans SC'")
-        ]).then(() => {
-          // Redraw if currently using serif font to fix any rendering issues
-          if (currentFont === 'serif') {
-            drawCard();
-          }
-        }).catch((error) => {
-          console.warn("字体预加载失败:", error);
-        });
-      }
+      document.fonts?.addEventListener?.("loadingdone", () => {
+        if (currentFont !== "system") drawCard(pageIndex);
+      });
     </script>
   </body>
 </html>
