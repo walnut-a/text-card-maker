@@ -140,6 +140,9 @@
       .status { text-align: center; padding: 0 12px 14px; }
       #statusText { color: #bf6144; }
       .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+      @media (pointer: coarse) {
+        html { overscroll-behavior-y: none; }
+      }
       @media (max-width: 900px) {
         .app { width: min(580px, 94%); }
         header { height: 60px; }
